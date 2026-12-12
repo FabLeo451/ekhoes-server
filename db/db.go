@@ -101,7 +101,7 @@ func OpenDatabase(user string, dbName string) (*sql.DB, error) {
 		config.Runtime.Database = "Local"
 		config.Runtime.Local = true
 
-		log.Printf("Opening local database... ")
+		log.Println("Opening local database", dbName)
 
 		conn, err = openLocal(dbName)
 
@@ -116,9 +116,21 @@ func OpenDatabase(user string, dbName string) (*sql.DB, error) {
 			if err != nil {
 				return nil, err
 			}
-
-			conn.QueryRow("SELECT version()").Scan(&config.Runtime.Database)
 		}
+	}
+
+	return conn, nil
+}
+
+func OpenDatabaseKeepAlive(user string, dbName string) (*sql.DB, error) {
+	conn, err := OpenDatabase(user, dbName)
+
+	if err != nil {
+		return nil, err
+	}
+
+	if config.PosgresEnabled() {
+		StartKeepAlive(conn)
 	}
 
 	return conn, nil

@@ -1,7 +1,9 @@
 package db
 
 import (
+	"context"
 	"fmt"
+	"log"
 	"os"
 	"strconv"
 	"time"
@@ -13,7 +15,7 @@ import (
 )
 
 /**
-* Connect to Postgres as superuser
+* Connect to Postgres as superuser, optionally to a database
  */
 func OpenPostgresSU(dbName string) (*sql.DB, error) {
 	port, _ := strconv.Atoi(os.Getenv("EKHOES_DB_PORT"))
@@ -37,7 +39,7 @@ func OpenPostgres(user string, dbName string) (*sql.DB, error) {
 	poolSize, _ := strconv.Atoi(os.Getenv("EKHOES_DB_POOLSIZE"))
 	port, _ := strconv.Atoi(os.Getenv("EKHOES_DB_PORT"))
 
-	psqlconn := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable", os.Getenv("EKHOES_DB_HOST"), port, user, os.Getenv("EKHOES_DB_PASSWORD"), dbName)
+	psqlconn := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable application_name=ekhoes-server", os.Getenv("EKHOES_DB_HOST"), port, user, os.Getenv("EKHOES_DB_PASSWORD"), dbName)
 	db, err := sql.Open("postgres", psqlconn)
 
 	db.SetMaxOpenConns(poolSize)
@@ -74,7 +76,7 @@ func CheckPostgres(user string, dbName string) (bool, error) {
 }
 
 // You can stop the worker by closing the quit channel: close(quit)
-func StartKeepAlive() {
+func StartKeepAlive(conn *sql.DB) {
 
 	heartbeat, _ := strconv.Atoi(os.Getenv("EKHOES_DB_HEARTBEAT"))
 
@@ -88,9 +90,11 @@ func StartKeepAlive() {
 			case <-ticker.C:
 				//log.Printf("Ping...\n")
 
-				if !DB_Ping() {
-					fmt.Println("Error: Database unavailable")
-					_connection = nil
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+
+				if err := conn.PingContext(ctx); err != nil {
+					log.Printf("database unavailable: %w\n", err)
 				}
 			case <-quit:
 				ticker.Stop()
@@ -100,30 +104,30 @@ func StartKeepAlive() {
 	}()
 }
 
-func ConnectAndKeepAlive() (*sql.DB, error) {
-	/*
-		conn, err := OpenPostgres()
+/*
+func ConnectAndKeepAlive(user string, dbName string) (*sql.DB, error) {
 
-		if err != nil {
-			fmt.Println(err.Error())
-			return nil, err
-		}
+	conn, err := OpenPostgres(user, dbName)
 
-		err = conn.Ping()
+	if err != nil {
+		fmt.Println(err.Error())
+		return nil, err
+	}
 
-		if err == nil {
+	err = conn.Ping()
 
-			_connection = conn
+	if err == nil {
 
-			//log.Printf("Starting keep alive function...\n")
-			StartKeepAlive()
+		_connection = conn
 
-		} else {
-			fmt.Printf("Error: %s\n", err.Error())
-			_connection = nil
-		}
+		//log.Printf("Starting keep alive function...\n")
+		StartKeepAlive()
 
-		return _connection, err
-	*/
-	return nil, nil
+	} else {
+		fmt.Printf("Error: %s\n", err.Error())
+		_connection = nil
+	}
+
+	return _connection, err
 }
+*/

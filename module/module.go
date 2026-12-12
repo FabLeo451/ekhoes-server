@@ -2,7 +2,6 @@ package module
 
 import (
 	"ekhoes-server/common"
-	"fmt"
 	"log"
 	"os"
 	"strings"
@@ -25,14 +24,12 @@ func init() {
 }
 */
 
-func InitModules(r *chi.Mux) {
+func StartModules(r *chi.Mux) {
 	modulesEnv := os.Getenv("EKHOES_MODULES")
 
 	if modulesEnv == "" {
 		return
 	}
-
-	log.Printf("Initializing modules...")
 
 	ids := strings.Split(modulesEnv, ",")
 
@@ -46,19 +43,31 @@ func InitModules(r *chi.Mux) {
 			continue
 		}
 
-		fmt.Printf("\t%-10s... ", m.Name)
+		log.Println("Starting module", m.Name)
 		success := true
 
-		if m.InitFunc != nil {
-			if err := m.InitFunc(r); err != nil {
-				fmt.Println(err.Error())
+		if m.StartFunc != nil {
+			if err := m.StartFunc(r); err != nil {
+				log.Println(err.Error())
 				success = false
 			}
 		}
 
 		if success {
-			fmt.Println("OK")
+			log.Println("Module", m.Name, "started successfully")
 			loaded = append(loaded, m.Name)
+		}
+	}
+}
+
+func StopModules() {
+	for id := range modules {
+		m := modules[id]
+
+		if m.Status == common.StatusStarted {
+			if m.StopFunc != nil {
+				m.StopFunc()
+			}
 		}
 	}
 }

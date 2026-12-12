@@ -30,14 +30,14 @@ func Register() {
 	thisModule = common.Module{
 		Id:        "hnw",
 		Name:      "HereNow",
-		InitFunc:  Init,
+		StartFunc: Start,
 		Install:   Install,
 		WsHandler: WsHandler,
 	}
 	module.Register(thisModule)
 }
 
-func Init(r *chi.Mux) error {
+func Start(r *chi.Mux) error {
 
 	//utils.Log(thisModule, "Initializing...")
 

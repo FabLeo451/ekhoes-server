@@ -83,7 +83,7 @@ func Start() int {
 	//r.Get("/terminal", terminal.OpenTerminal)
 
 	// Init modules
-	module.InitModules(r)
+	module.StartModules(r)
 
 	// Create a context that will be removed on SIGINT or SIGTERM
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -145,10 +145,6 @@ func Start() int {
 		}
 	}
 
-	log.Println("Closing websocket connections...")
-
-	websocket.DisconnectAll()
-
 	closeStuff()
 
 	log.Println("Server stopped")
@@ -175,12 +171,15 @@ func openStuff() error {
 }
 
 func closeStuff() {
-	/*
-		if db.IsOpen() {
-			log.Println("Closing database connection...")
-			db.CloseDatabase()
-		}
-	*/
+
+	log.Println("Closing websocket connections...")
+
+	websocket.DisconnectAll()
+
+	log.Println("Stopping modules...")
+
+	module.StopModules()
+
 	if config.RedisEnabled() {
 		log.Println("Closing Redis connection...")
 		cache.Close()

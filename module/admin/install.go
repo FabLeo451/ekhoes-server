@@ -5,6 +5,8 @@ import (
 	"ekhoes-server/db"
 	"errors"
 	"log"
+
+	"github.com/lib/pq"
 )
 
 func Install() error {
@@ -13,7 +15,17 @@ func Install() error {
 	err := db.CreateDatabase(thisModule.Id, thisModule.DatabaseName)
 
 	if err != nil {
-		return err
+		if pqErr, ok := err.(*pq.Error); ok {
+			switch pqErr.Code {
+
+			case "42P04":
+				log.Println("Database already exixts")
+				return nil
+
+			default:
+				return err
+			}
+		}
 	}
 
 	// Create tables etc.

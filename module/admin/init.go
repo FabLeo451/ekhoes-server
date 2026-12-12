@@ -35,7 +35,6 @@ func Register() {
 		StartFunc:    Start,
 		StopFunc:     Stop,
 		Install:      Install,
-		PostInstall:  CreateAdmin,
 	}
 	module.Register(thisModule)
 }

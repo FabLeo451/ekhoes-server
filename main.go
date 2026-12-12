@@ -18,10 +18,10 @@ import (
 )
 
 var (
-	flagPort             int
-	flagModule           string
-	flagInstallIfMissing bool
-	flagAdminEmail       string
+	flagPort   int
+	flagModule string
+	//flagInstallIfMissing bool
+	//flagAdminEmail string
 )
 
 // Root command
@@ -100,13 +100,14 @@ func Install(id string) error {
 		} else {
 			return errors.New("no installation method delcared for module")
 		}
-
-		if flagAdminEmail != "" {
-			if err := m.PostInstall(flagAdminEmail); err != nil {
-				fmt.Println(err)
-				os.Exit(1)
+		/*
+			if flagAdminEmail != "" {
+				if err := m.PostInstall(flagAdminEmail); err != nil {
+					fmt.Println(err)
+					os.Exit(1)
+				}
 			}
-		}
+		*/
 
 		log.Println("Module installation successful")
 	} else {
@@ -125,12 +126,12 @@ func init() {
 	rootCmd.AddCommand(installCmd)
 
 	startCmd.Flags().IntVarP(&flagPort, "port", "p", 9876, "Server port")
-	startCmd.Flags().BoolVarP(&flagInstallIfMissing, "install-missing", "I", false, "Create and init database if not exists")
-	startCmd.Flags().StringVarP(&flagAdminEmail, "create-admin", "A", "", "Create admin user (with -I)")
+	//startCmd.Flags().BoolVarP(&flagInstallIfMissing, "install-missing", "I", false, "Create and init database if not exists")
+	//startCmd.Flags().StringVarP(&flagAdminEmail, "create-admin", "A", "", "Create admin user (with -I)")
 
 	//installCmd.Flags().StringVarP(&flagModule, "module", "m", "ekhoes", "Module to be initialized")
 	//installCmd.Flags().BoolVarP(&flagInstallIfMissing, "create-db", "C", false, "Create database if not exists")
-	installCmd.Flags().StringVarP(&flagAdminEmail, "create-admin", "A", "", "Create admin user")
+	//installCmd.Flags().StringVarP(&flagAdminEmail, "create-admin", "A", "", "Create admin user")
 }
 
 func main() {

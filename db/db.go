@@ -198,7 +198,7 @@ func CreateDatabase(user string, dbName string) error {
 
 		Close(conn)
 
-		// Grants for public schema
+		// Open a super user connetcion to database
 
 		conn, err = OpenPostgresSU(dbName)
 
@@ -206,11 +206,18 @@ func CreateDatabase(user string, dbName string) error {
 			return err
 		}
 
-		log.Println("GRANT ALL PRIVILEGES ON SCHEMA public TO " + pq.QuoteIdentifier(user))
+		// Enable user on public schema
 
 		_, err = conn.Exec(
 			"GRANT ALL PRIVILEGES ON SCHEMA public TO " + pq.QuoteIdentifier(user),
 		)
+		if err != nil {
+			return err
+		}
+
+		// Enable crypto
+
+		_, err = conn.Exec("CREATE EXTENSION IF NOT EXISTS pgcrypto")
 		if err != nil {
 			return err
 		}

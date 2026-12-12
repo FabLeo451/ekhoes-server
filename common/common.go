@@ -8,12 +8,13 @@ import (
 )
 
 type Module struct {
-	Id          string
-	Name        string
-	InitFunc    func(*chi.Mux) error
-	Install     func() error
-	PostInstall func(...interface{}) error
-	WsHandler   func(session.User, Message, *Message) error
+	Id           string
+	Name         string
+	DatabaseName string
+	InitFunc     func(*chi.Mux) error
+	Install      func() error
+	PostInstall  func(...interface{}) error
+	WsHandler    func(session.User, Message, *Message) error
 }
 
 type Message struct {

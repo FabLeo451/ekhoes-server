@@ -11,7 +11,6 @@ import (
 	"ekhoes-server/auth"
 	"ekhoes-server/cache"
 	"ekhoes-server/config"
-	"ekhoes-server/db"
 	"ekhoes-server/module"
 
 	"ekhoes-server/websocket"
@@ -59,7 +58,7 @@ func Start() int {
 		"Postgres", config.PosgresEnabled(),
 		"Redis", config.RedisEnabled())
 
-	err := openStaff()
+	err := openStuff()
 
 	if err != nil {
 		log.Fatal(err)
@@ -157,14 +156,16 @@ func Start() int {
 	return 0
 }
 
-func openStaff() error {
-	err := db.OpenDatabase()
+func openStuff() error {
+	/*
+		err := db.OpenDatabase()
 
-	if err != nil {
-		return err
-	}
+		if err != nil {
+			return err
+		}
+	*/
 
-	err = cache.Open()
+	err := cache.Open()
 
 	if err != nil {
 		return err
@@ -174,12 +175,12 @@ func openStaff() error {
 }
 
 func closeStuff() {
-
-	if db.IsOpen() {
-		log.Println("Closing database connection...")
-		db.CloseDatabase()
-	}
-
+	/*
+		if db.IsOpen() {
+			log.Println("Closing database connection...")
+			db.CloseDatabase()
+		}
+	*/
 	if config.RedisEnabled() {
 		log.Println("Closing Redis connection...")
 		cache.Close()

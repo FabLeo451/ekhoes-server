@@ -29,11 +29,12 @@ var thisModule common.Module
 
 func Register() {
 	thisModule = common.Module{
-		Id:          "admin",
-		Name:        "Admin",
-		InitFunc:    Init,
-		Install:     Install,
-		PostInstall: CreateAdmin,
+		Id:           "admin",
+		Name:         "Admin",
+		DatabaseName: "admindb",
+		InitFunc:     Init,
+		Install:      Install,
+		PostInstall:  CreateAdmin,
 	}
 	module.Register(thisModule)
 }

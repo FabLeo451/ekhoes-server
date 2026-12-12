@@ -13,14 +13,31 @@ import (
 )
 
 /**
+* Connect to Postgres as superuser
+ */
+func OpenPostgresSU(dbName string) (*sql.DB, error) {
+	port, _ := strconv.Atoi(os.Getenv("EKHOES_DB_PORT"))
+
+	psqlconn := fmt.Sprintf("host=%s port=%d user=postgres password=%s sslmode=disable", os.Getenv("EKHOES_DB_HOST"), port, os.Getenv("EKHOES_DB_SU_PASSWORD"))
+
+	if dbName != "" {
+		psqlconn += " dbname=" + dbName
+	}
+
+	db, err := sql.Open("postgres", psqlconn)
+
+	return db, err
+}
+
+/**
 * Create the connection pool
  */
-func OpenPostgres() (*sql.DB, error) {
+func OpenPostgres(user string, dbName string) (*sql.DB, error) {
 
 	poolSize, _ := strconv.Atoi(os.Getenv("EKHOES_DB_POOLSIZE"))
 	port, _ := strconv.Atoi(os.Getenv("EKHOES_DB_PORT"))
 
-	psqlconn := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable", os.Getenv("EKHOES_DB_HOST"), port, os.Getenv("EKHOES_DB_USER"), os.Getenv("EKHOES_DB_PASSWORD"), os.Getenv("EKHOES_DB_NAME"))
+	psqlconn := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable", os.Getenv("EKHOES_DB_HOST"), port, user, os.Getenv("EKHOES_DB_PASSWORD"), dbName)
 	db, err := sql.Open("postgres", psqlconn)
 
 	db.SetMaxOpenConns(poolSize)
@@ -30,8 +47,8 @@ func OpenPostgres() (*sql.DB, error) {
 	return db, err
 }
 
-func CheckPostgres() (bool, error) {
-	conn, err := OpenPostgres()
+func CheckPostgres(user string, dbName string) (bool, error) {
+	conn, err := OpenPostgres(user, dbName)
 	defer Close(conn)
 
 	if err != nil {
@@ -84,27 +101,29 @@ func StartKeepAlive() {
 }
 
 func ConnectAndKeepAlive() (*sql.DB, error) {
+	/*
+		conn, err := OpenPostgres()
 
-	conn, err := OpenPostgres()
+		if err != nil {
+			fmt.Println(err.Error())
+			return nil, err
+		}
 
-	if err != nil {
-		fmt.Println(err.Error())
-		return nil, err
-	}
+		err = conn.Ping()
 
-	err = conn.Ping()
+		if err == nil {
 
-	if err == nil {
+			_connection = conn
 
-		_connection = conn
+			//log.Printf("Starting keep alive function...\n")
+			StartKeepAlive()
 
-		//log.Printf("Starting keep alive function...\n")
-		StartKeepAlive()
+		} else {
+			fmt.Printf("Error: %s\n", err.Error())
+			_connection = nil
+		}
 
-	} else {
-		fmt.Printf("Error: %s\n", err.Error())
-		_connection = nil
-	}
-
-	return _connection, err
+		return _connection, err
+	*/
+	return nil, nil
 }

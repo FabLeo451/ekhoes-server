@@ -94,7 +94,7 @@ func StartKeepAlive(conn *sql.DB) {
 				defer cancel()
 
 				if err := conn.PingContext(ctx); err != nil {
-					log.Printf("database unavailable: %w\n", err)
+					log.Printf("database unavailable: %s\n", err.Error())
 				}
 			case <-quit:
 				ticker.Stop()

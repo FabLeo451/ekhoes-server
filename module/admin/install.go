@@ -1,58 +1,83 @@
 package admin
 
 import (
+	"database/sql"
 	"ekhoes-server/db"
-	"ekhoes-server/utils"
 	"errors"
+	"log"
+
+	"github.com/lib/pq"
 )
 
 func Install() error {
-	utils.Log("Opening database...")
+	// Create database and user
 
-	if err := db.OpenDatabase(); err != nil {
-		return err
+	err := db.CreateDatabase(thisModule.Id, thisModule.DatabaseName)
+
+	if err != nil {
+		if pqErr, ok := err.(*pq.Error); ok {
+			switch pqErr.Code {
+
+			case "42P04":
+				log.Println("Database already exixts")
+				return nil
+
+			default:
+				return err
+			}
+		}
 	}
 
-	utils.Log("Creating schema...")
+	// Create tables etc.
 
-	err := db.ExecuteSQL(SqlFS, "install.sql")
+	conn, err := db.OpenDatabase(thisModule.Id, thisModule.DatabaseName)
 
 	if err != nil {
 		return err
 	}
 
-	db.CloseDatabase()
+	log.Println("Creating objects...")
+
+	err = db.ExecuteSQL(conn, SqlFS, "install.sql")
+
+	if err != nil {
+		return err
+	}
+
+	// Create admin user
+
+	err = CreateAdmin(conn, "")
+
+	if err != nil {
+		return err
+	}
+
+	conn.Close()
 
 	return nil
 }
 
-func CreateAdmin(args ...interface{}) error {
+func CreateAdmin(conn *sql.DB, emailIn string) error {
 
-	if err := db.OpenDatabase(); err != nil {
+	if conn == nil {
+		return errors.New("Invalid database connection while creating admin user")
+	}
+
+	email := "admin@ekhoes.com"
+
+	if emailIn != "" {
+		email = emailIn
+	}
+
+	log.Println("Creating admin user", email)
+
+	if err := db.ExecuteSQL(conn, SqlFS, "create_user.sql", "1000", "Administrator", email, "admin", "enabled"); err != nil {
 		return err
 	}
 
-	var email string
-
-	if len(args) > 0 {
-		if v, ok := args[0].(string); ok {
-			email = v
-		} else {
-			return errors.New("CreateAdmin(): first argument must be a string")
-		}
-	}
-
-	utils.Log("Creating admin user %s...", email)
-
-	if err := db.ExecuteSQL(SqlFS, "create_user.sql", "1000", "Administrator", email, "admin", "enabled"); err != nil {
+	if err := db.ExecuteSQL(conn, SqlFS, "add_role.sql", "1000", "ADMIN"); err != nil {
 		return err
 	}
-
-	if err := db.ExecuteSQL(SqlFS, "add_role.sql", "1000", "ADMIN"); err != nil {
-		return err
-	}
-
-	db.CloseDatabase()
 
 	return nil
 }

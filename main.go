@@ -10,7 +10,6 @@ import (
 	"github.com/spf13/cobra"
 
 	"ekhoes-server/config"
-	"ekhoes-server/db"
 	"ekhoes-server/module"
 	"ekhoes-server/module/admin"
 	"ekhoes-server/module/cli"
@@ -19,10 +18,10 @@ import (
 )
 
 var (
-	flagPort             int
-	flagModule           string
-	flagInstallIfMissing bool
-	flagAdminEmail       string
+	flagPort   int
+	flagModule string
+	//flagInstallIfMissing bool
+	//flagAdminEmail string
 )
 
 // Root command
@@ -46,22 +45,24 @@ var startCmd = &cobra.Command{
 	Use:   "start",
 	Short: "Start server",
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if flagInstallIfMissing {
-			log.Println("Checking if database exists...")
+		/*
+			if flagInstallIfMissing {
+				log.Println("Checking if database exists...")
 
-			dbExists, err := db.CheckDatabaseExists()
+				dbExists, err := db.CheckDatabaseExists()
 
-			if err != nil {
-				log.Fatal(err)
-				os.Exit(1)
-			}
+				if err != nil {
+					log.Fatal(err)
+					os.Exit(1)
+				}
 
-			if !dbExists {
-				if err := Install("admin"); err != nil {
-					log.Fatal("Aborted")
+				if !dbExists {
+					if err := Install("admin"); err != nil {
+						log.Fatal("Aborted")
+					}
 				}
 			}
-		}
+		*/
 
 		// Manteniamo la semantica: Start([]string) int -> exit code
 		exitCode := server.Start()
@@ -86,25 +87,11 @@ var installCmd = &cobra.Command{
 }
 
 func Install(id string) error {
-	dbExists, err := db.CheckDatabaseExists()
-
-	if err != nil {
-		log.Fatal(err)
-		os.Exit(1)
-	}
-
-	if !dbExists {
-		log.Println("Creating database...")
-
-		if err := db.CreateDatabase(); err != nil {
-			log.Fatal(err)
-		}
-	}
-
 	m, ok := module.GetModule(id)
 
 	if ok {
 		if m.Install != nil {
+			log.Printf("Installing module %s...\n", m.Id)
 			err := m.Install()
 
 			if err != nil {
@@ -113,15 +100,16 @@ func Install(id string) error {
 		} else {
 			return errors.New("no installation method delcared for module")
 		}
-
-		if flagAdminEmail != "" {
-			if err := m.PostInstall(flagAdminEmail); err != nil {
-				fmt.Println(err)
-				os.Exit(1)
+		/*
+			if flagAdminEmail != "" {
+				if err := m.PostInstall(flagAdminEmail); err != nil {
+					fmt.Println(err)
+					os.Exit(1)
+				}
 			}
-		}
+		*/
 
-		log.Println("Initialization successful")
+		log.Println("Module installation successful")
 	} else {
 		return errors.New("Module not found")
 	}
@@ -138,12 +126,12 @@ func init() {
 	rootCmd.AddCommand(installCmd)
 
 	startCmd.Flags().IntVarP(&flagPort, "port", "p", 9876, "Server port")
-	startCmd.Flags().BoolVarP(&flagInstallIfMissing, "install-missing", "I", false, "Create and init database if not exists")
-	startCmd.Flags().StringVarP(&flagAdminEmail, "create-admin", "A", "", "Create admin user (with -I)")
+	//startCmd.Flags().BoolVarP(&flagInstallIfMissing, "install-missing", "I", false, "Create and init database if not exists")
+	//startCmd.Flags().StringVarP(&flagAdminEmail, "create-admin", "A", "", "Create admin user (with -I)")
 
 	//installCmd.Flags().StringVarP(&flagModule, "module", "m", "ekhoes", "Module to be initialized")
 	//installCmd.Flags().BoolVarP(&flagInstallIfMissing, "create-db", "C", false, "Create database if not exists")
-	installCmd.Flags().StringVarP(&flagAdminEmail, "create-admin", "A", "", "Create admin user")
+	//installCmd.Flags().StringVarP(&flagAdminEmail, "create-admin", "A", "", "Create admin user")
 }
 
 func main() {

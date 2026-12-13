@@ -1,7 +1,9 @@
 package db
 
 import (
+	"context"
 	"fmt"
+	"log"
 	"os"
 	"strconv"
 	"time"
@@ -13,14 +15,31 @@ import (
 )
 
 /**
+* Connect to Postgres as superuser, optionally to a database
+ */
+func OpenPostgresSU(dbName string) (*sql.DB, error) {
+	port, _ := strconv.Atoi(os.Getenv("EKHOES_DB_PORT"))
+
+	psqlconn := fmt.Sprintf("host=%s port=%d user=postgres password=%s sslmode=disable", os.Getenv("EKHOES_DB_HOST"), port, os.Getenv("EKHOES_DB_SU_PASSWORD"))
+
+	if dbName != "" {
+		psqlconn += " dbname=" + dbName
+	}
+
+	db, err := sql.Open("postgres", psqlconn)
+
+	return db, err
+}
+
+/**
 * Create the connection pool
  */
-func OpenPostgres() (*sql.DB, error) {
+func OpenPostgres(user string, dbName string) (*sql.DB, error) {
 
 	poolSize, _ := strconv.Atoi(os.Getenv("EKHOES_DB_POOLSIZE"))
 	port, _ := strconv.Atoi(os.Getenv("EKHOES_DB_PORT"))
 
-	psqlconn := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable", os.Getenv("EKHOES_DB_HOST"), port, os.Getenv("EKHOES_DB_USER"), os.Getenv("EKHOES_DB_PASSWORD"), os.Getenv("EKHOES_DB_NAME"))
+	psqlconn := fmt.Sprintf("host=%s port=%d user=%s password=%s dbname=%s sslmode=disable application_name=ekhoes-server", os.Getenv("EKHOES_DB_HOST"), port, user, os.Getenv("EKHOES_DB_PASSWORD"), dbName)
 	db, err := sql.Open("postgres", psqlconn)
 
 	db.SetMaxOpenConns(poolSize)
@@ -30,8 +49,8 @@ func OpenPostgres() (*sql.DB, error) {
 	return db, err
 }
 
-func CheckPostgres() (bool, error) {
-	conn, err := OpenPostgres()
+func CheckPostgres(user string, dbName string) (bool, error) {
+	conn, err := OpenPostgres(user, dbName)
 	defer Close(conn)
 
 	if err != nil {
@@ -57,7 +76,7 @@ func CheckPostgres() (bool, error) {
 }
 
 // You can stop the worker by closing the quit channel: close(quit)
-func StartKeepAlive() {
+func StartKeepAlive(conn *sql.DB) {
 
 	heartbeat, _ := strconv.Atoi(os.Getenv("EKHOES_DB_HEARTBEAT"))
 
@@ -71,9 +90,11 @@ func StartKeepAlive() {
 			case <-ticker.C:
 				//log.Printf("Ping...\n")
 
-				if !DB_Ping() {
-					fmt.Println("Error: Database unavailable")
-					_connection = nil
+				ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+
+				if err := conn.PingContext(ctx); err != nil {
+					log.Printf("database unavailable: %s\n", err.Error())
 				}
 			case <-quit:
 				ticker.Stop()
@@ -83,9 +104,10 @@ func StartKeepAlive() {
 	}()
 }
 
-func ConnectAndKeepAlive() (*sql.DB, error) {
+/*
+func ConnectAndKeepAlive(user string, dbName string) (*sql.DB, error) {
 
-	conn, err := OpenPostgres()
+	conn, err := OpenPostgres(user, dbName)
 
 	if err != nil {
 		fmt.Println(err.Error())
@@ -108,3 +130,4 @@ func ConnectAndKeepAlive() (*sql.DB, error) {
 
 	return _connection, err
 }
+*/

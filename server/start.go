@@ -11,7 +11,6 @@ import (
 	"ekhoes-server/auth"
 	"ekhoes-server/cache"
 	"ekhoes-server/config"
-	"ekhoes-server/db"
 	"ekhoes-server/module"
 
 	"ekhoes-server/websocket"
@@ -59,7 +58,7 @@ func Start() int {
 		"Postgres", config.PosgresEnabled(),
 		"Redis", config.RedisEnabled())
 
-	err := openStaff()
+	err := openStuff()
 
 	if err != nil {
 		log.Fatal(err)
@@ -84,7 +83,7 @@ func Start() int {
 	//r.Get("/terminal", terminal.OpenTerminal)
 
 	// Init modules
-	module.InitModules(r)
+	module.StartModules(r)
 
 	// Create a context that will be removed on SIGINT or SIGTERM
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
@@ -146,10 +145,6 @@ func Start() int {
 		}
 	}
 
-	log.Println("Closing websocket connections...")
-
-	websocket.DisconnectAll()
-
 	closeStuff()
 
 	log.Println("Server stopped")
@@ -157,14 +152,16 @@ func Start() int {
 	return 0
 }
 
-func openStaff() error {
-	err := db.OpenDatabase()
+func openStuff() error {
+	/*
+		err := db.OpenDatabase()
 
-	if err != nil {
-		return err
-	}
+		if err != nil {
+			return err
+		}
+	*/
 
-	err = cache.Open()
+	err := cache.Open()
 
 	if err != nil {
 		return err
@@ -175,10 +172,13 @@ func openStaff() error {
 
 func closeStuff() {
 
-	if db.IsOpen() {
-		log.Println("Closing database connection...")
-		db.CloseDatabase()
-	}
+	log.Println("Closing websocket connections...")
+
+	websocket.DisconnectAll()
+
+	log.Println("Stopping modules...")
+
+	module.StopModules()
 
 	if config.RedisEnabled() {
 		log.Println("Closing Redis connection...")

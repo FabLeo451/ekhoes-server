@@ -25,9 +25,9 @@ var thisModule common.Module
 
 func Register() {
 	thisModule = common.Module{
-		Id:       "cli",
-		Name:     "CLI",
-		InitFunc: nil,
+		Id:        "cli",
+		Name:      "CLI",
+		StartFunc: nil,
 	}
 	module.Register(thisModule)
 }

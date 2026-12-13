@@ -41,17 +41,17 @@ func Start(r *chi.Mux) error {
 
 	r.Route(root, func(r chi.Router) {
 		r.Post("/login", Login)
+	})
 
-		r.Route("/ctl", func(r chi.Router) {
-			r.Get("/sessions", GetSessionsHandler)
-			r.Delete("/session/{id}", DeleteSessionHandler)
-			r.Delete("/sessions", DeleteAllSessionsHandler)
+	r.Route("/ctl", func(r chi.Router) {
+		r.Get("/sessions", GetSessionsHandler)
+		r.Delete("/session/{id}", DeleteSessionHandler)
+		r.Delete("/sessions", DeleteAllSessionsHandler)
 
-			r.Get("/ws", websocket.GetConnectionsHandler)
+		r.Get("/ws", websocket.GetConnectionsHandler)
 
-			r.Get("/system", GetSystemInfo)
-			r.Get("/top", TopCpuProcesses)
-		})
+		r.Get("/system", GetSystemInfo)
+		r.Get("/top", TopCpuProcesses)
 	})
 
 	return nil

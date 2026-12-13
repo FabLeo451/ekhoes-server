@@ -1,4 +1,4 @@
-package admin
+package system
 
 import (
 	"database/sql"

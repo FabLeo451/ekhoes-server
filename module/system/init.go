@@ -1,4 +1,4 @@
-package admin
+package system
 
 import (
 	"database/sql"
@@ -29,9 +29,9 @@ var thisModule common.Module
 
 func Register() {
 	thisModule = common.Module{
-		Id:           "admin",
-		Name:         "Admin",
-		DatabaseName: "admindb",
+		Id:           "system",
+		Name:         "System",
+		DatabaseName: "systemdb",
 		StartFunc:    Start,
 		StopFunc:     Stop,
 		Install:      Install,

@@ -11,9 +11,9 @@ import (
 
 	"ekhoes-server/config"
 	"ekhoes-server/module"
-	"ekhoes-server/module/admin"
 	"ekhoes-server/module/cli"
 	"ekhoes-server/module/herenow"
+	"ekhoes-server/module/system"
 	"ekhoes-server/server"
 )
 
@@ -137,7 +137,7 @@ func init() {
 func main() {
 
 	// Register modules
-	admin.Register()
+	system.Register()
 	cli.Register()
 	herenow.Register()
 

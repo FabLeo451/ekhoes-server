@@ -8,7 +8,6 @@ import (
 	"os"
 	"time"
 
-	"ekhoes-server/auth"
 	"ekhoes-server/cache"
 	"ekhoes-server/config"
 	"ekhoes-server/module"
@@ -68,17 +67,6 @@ func Start() int {
 
 	r.Use(middleware.Logger)
 	r.Use(DynamicCORSMiddleware)
-
-	r.Get("/", GetRoot)
-	r.Post("/welcome", auth.WelcomeHandler)
-	r.Post("/refresh", auth.RefreshHandler)
-	r.Get("/me", auth.MeHandler)
-	r.Post("/logout", auth.Logout)
-
-	// Websocket endpoint
-	r.Method("GET", "/ws", http.HandlerFunc(websocket.HandleConnection))
-
-	r.Get("/metrics", GetMetrics)
 
 	//r.Get("/terminal", terminal.OpenTerminal)
 

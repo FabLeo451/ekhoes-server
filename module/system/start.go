@@ -3,9 +3,11 @@ package system
 import (
 	"fmt"
 	"log"
+	"net/http"
 
 	"github.com/go-chi/chi/v5"
 
+	"ekhoes-server/auth"
 	"ekhoes-server/config"
 	"ekhoes-server/db"
 	"ekhoes-server/websocket"
@@ -25,6 +27,17 @@ func Start(r *chi.Mux) error {
 	log.Println("Creating API paths...")
 
 	root := fmt.Sprintf("/%s", thisModule.Id)
+
+	r.Get("/", GetRoot)
+	r.Post("/welcome", auth.WelcomeHandler)
+	r.Post("/refresh", auth.RefreshHandler)
+	r.Get("/me", auth.MeHandler)
+	r.Post("/logout", auth.Logout)
+
+	// Websocket endpoint
+	r.Method("GET", "/ws", http.HandlerFunc(websocket.HandleConnection))
+
+	r.Get("/metrics", GetMetrics)
 
 	r.Route(root, func(r chi.Router) {
 		r.Post("/login", Login)

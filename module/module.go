@@ -99,8 +99,8 @@ func GetLoadedModules() string {
 }
 
 func Register(m common.Module) {
-	SetStatus(m.Id, common.StatusInactive, "")
 	modules[m.Id] = m
+	SetStatus(m.Id, common.StatusInactive, "")
 }
 
 func GetModule(id string) (common.Module, bool) {

@@ -24,6 +24,24 @@ func init() {
 }
 */
 
+func SetStatus(id string, status common.StatusType) {
+	m, ok := modules[id]
+
+	if ok {
+		m.Status = status
+	}
+}
+
+func GetStatus(id string) common.StatusType {
+	m, ok := modules[id]
+
+	if ok {
+		return m.Status
+	}
+
+	return common.StatusUndefined
+}
+
 func StartModules(r *chi.Mux) {
 	modulesEnv := os.Getenv("EKHOES_MODULES")
 
@@ -54,6 +72,7 @@ func StartModules(r *chi.Mux) {
 		}
 
 		if success {
+			SetStatus(id, common.StatusActive)
 			log.Println("Module", m.Name, "started successfully")
 			loaded = append(loaded, m.Name)
 		}
@@ -64,7 +83,7 @@ func StopModules() {
 	for id := range modules {
 		m := modules[id]
 
-		if m.Status == common.StatusStarted {
+		if m.Status == common.StatusActive {
 			if m.StopFunc != nil {
 				m.StopFunc()
 			}
@@ -77,6 +96,7 @@ func GetLoadedModules() string {
 }
 
 func Register(m common.Module) {
+	SetStatus(m.Id, common.StatusInactive)
 	modules[m.Id] = m
 }
 

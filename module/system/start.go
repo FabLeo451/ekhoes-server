@@ -53,6 +53,7 @@ func Start(r *chi.Mux) error {
 
 		r.Get("/system", ctl.GetSystemInfo)
 		r.Get("/top", ctl.TopCpuProcesses)
+		r.Get("/modules", ctl.ModulesMonitorHandler)
 	})
 
 	return nil

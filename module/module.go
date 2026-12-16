@@ -24,11 +24,13 @@ func init() {
 }
 */
 
-func SetStatus(id string, status common.StatusType) {
+func SetStatus(id string, status common.StatusType, message string) {
 	m, ok := modules[id]
 
 	if ok {
 		m.Status = status
+		m.StatusMessage = message
+		modules[id] = m
 	}
 }
 
@@ -72,7 +74,7 @@ func StartModules(r *chi.Mux) {
 		}
 
 		if success {
-			SetStatus(id, common.StatusActive)
+			SetStatus(id, common.StatusActive, "Successfully started")
 			log.Println("Module", m.Name, "started successfully")
 			loaded = append(loaded, m.Name)
 		}
@@ -96,11 +98,33 @@ func GetLoadedModules() string {
 }
 
 func Register(m common.Module) {
-	SetStatus(m.Id, common.StatusInactive)
+	SetStatus(m.Id, common.StatusInactive, "")
 	modules[m.Id] = m
 }
 
 func GetModule(id string) (common.Module, bool) {
 	module, ok := modules[id]
 	return module, ok
+}
+
+type ModuleMonitor struct {
+	Id            string            `json:"id"`
+	Name          string            `json:"name"`
+	Status        common.StatusType `json:"status"`
+	StatusMessage string            `json:"statusMessage"`
+}
+
+func GetModulesStatus() []ModuleMonitor {
+	result := make([]ModuleMonitor, 0, len(modules))
+
+	for _, module := range modules {
+		result = append(result, ModuleMonitor{
+			Id:            module.Id,
+			Name:          module.Name,
+			Status:        module.Status,
+			StatusMessage: module.StatusMessage,
+		})
+	}
+
+	return result
 }

@@ -10,6 +10,7 @@ import (
 	"ekhoes-server/auth"
 	"ekhoes-server/config"
 	"ekhoes-server/db"
+	"ekhoes-server/module/system/ctl"
 	"ekhoes-server/websocket"
 )
 
@@ -37,21 +38,21 @@ func Start(r *chi.Mux) error {
 	// Websocket endpoint
 	r.Method("GET", "/ws", http.HandlerFunc(websocket.HandleConnection))
 
-	r.Get("/metrics", GetMetrics)
+	r.Get("/metrics", ctl.GetMetrics)
 
 	r.Route(root, func(r chi.Router) {
 		r.Post("/login", Login)
 	})
 
 	r.Route("/ctl", func(r chi.Router) {
-		r.Get("/sessions", GetSessionsHandler)
-		r.Delete("/session/{id}", DeleteSessionHandler)
-		r.Delete("/sessions", DeleteAllSessionsHandler)
+		r.Get("/sessions", ctl.GetSessionsHandler)
+		r.Delete("/session/{id}", ctl.DeleteSessionHandler)
+		r.Delete("/sessions", ctl.DeleteAllSessionsHandler)
 
 		r.Get("/ws", websocket.GetConnectionsHandler)
 
-		r.Get("/system", GetSystemInfo)
-		r.Get("/top", TopCpuProcesses)
+		r.Get("/system", ctl.GetSystemInfo)
+		r.Get("/top", ctl.TopCpuProcesses)
 	})
 
 	return nil

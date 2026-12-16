@@ -1,4 +1,4 @@
-package system
+package ctl
 
 import (
 	"ekhoes-server/websocket"

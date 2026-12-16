@@ -88,6 +88,7 @@ func StopModules() {
 		if m.Status == common.StatusActive {
 			if m.StopFunc != nil {
 				m.StopFunc()
+				SetStatus(id, common.StatusInactive, "Stopped")
 			}
 		}
 	}

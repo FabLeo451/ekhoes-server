@@ -19,7 +19,7 @@ type RootData struct {
 	Container    bool
 	Database     string
 	Cache        string
-	Modules      string
+	Modules      []module.ModuleMonitor
 }
 
 func GetRoot(w http.ResponseWriter, r *http.Request) {
@@ -49,7 +49,7 @@ func GetRoot(w http.ResponseWriter, r *http.Request) {
 		Container:    config.IsRunningInContainer(),
 		Database:     config.Runtime.Database,
 		Cache:        config.Runtime.Cache,
-		Modules:      module.GetLoadedModules(),
+		Modules:      module.GetModulesStatus(),
 	}
 
 	if err := tmpl.Execute(w, data); err != nil {

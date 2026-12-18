@@ -11,7 +11,6 @@ import (
 
 	"ekhoes-server/config"
 	"ekhoes-server/module"
-	"ekhoes-server/module/cli"
 	"ekhoes-server/module/herenow"
 	"ekhoes-server/module/system"
 	"ekhoes-server/server"
@@ -138,7 +137,6 @@ func main() {
 
 	// Register modules
 	system.Register()
-	cli.Register()
 	herenow.Register()
 
 	if err := rootCmd.Execute(); err != nil {

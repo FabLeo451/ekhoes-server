@@ -1,7 +1,6 @@
 package system
 
 import (
-	"ekhoes-server/assets"
 	"ekhoes-server/config"
 	"ekhoes-server/module"
 	"ekhoes-server/utils"
@@ -9,8 +8,6 @@ import (
 	"net/http"
 	"time"
 )
-
-var tmpl = template.Must(template.ParseFS(assets.TemplatesFS, "root.htm"))
 
 type RootData struct {
 	Package      string
@@ -26,6 +23,11 @@ type RootData struct {
 }
 
 func GetRoot(w http.ResponseWriter, r *http.Request) {
+
+	var tmpl = template.Must(
+		template.ParseFS(TemplatesFS, "root.htm"),
+	)
+
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	/*
 	   tmpl, err := template.ParseFiles("template/root.htm")

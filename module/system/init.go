@@ -9,20 +9,27 @@ import (
 	"ekhoes-server/module"
 )
 
-//go:embed sql
+//go:embed sql templates
 var all embed.FS
 
 var (
-	SqlFS fs.FS
-	_conn *sql.DB
+	SqlFS       fs.FS
+	TemplatesFS fs.FS
+	_conn       *sql.DB
 )
 
 func init() {
-	sub, err := fs.Sub(all, "sql")
+	var err error
+
+	SqlFS, err = fs.Sub(all, "sql")
 	if err != nil {
 		panic(err)
 	}
-	SqlFS = sub
+
+	TemplatesFS, err = fs.Sub(all, "templates")
+	if err != nil {
+		panic(err)
+	}
 }
 
 var thisModule common.Module

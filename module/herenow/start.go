@@ -89,6 +89,7 @@ func Start(r *chi.Mux) error {
 		r.Get("/categories", GetCategoriesHandler)
 		r.Get("/mysubscriptions", GetMySubscriptions)
 		r.Get("/search", SearchHandler)
+		r.Get("/test", TestHandler)
 	})
 
 	return nil

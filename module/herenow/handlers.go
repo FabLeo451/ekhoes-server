@@ -1,15 +1,18 @@
 package herenow
 
 import (
+	"context"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 
 	"ekhoes-server/auth"
 	"ekhoes-server/db"
+	"ekhoes-server/services/ai"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -640,4 +643,38 @@ func GetCommentsHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 	json.NewEncoder(w).Encode(comments)
+}
+
+/**
+ * GET /test
+ */
+func TestHandler(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	aiClient, err := ai.NewClient(
+		os.Getenv("EKHOES_GEMINI_API_KEY"),
+	)
+	if err != nil {
+		log.Println(err)
+		return
+	}
+	aiService := ai.NewService(
+		aiClient,
+		os.Getenv("EKHOES_GEMINI_MODEL"),
+	)
+
+	result, err := aiService.Ask(
+		context.Background(),
+		"Spiegami cosa sono le API REST",
+	)
+
+	if err != nil {
+		log.Println(err)
+		return
+	}
+
+	fmt.Println(result)
+
+	w.WriteHeader(http.StatusOK)
+	//json.NewEncoder(w).Encode(comments)
 }

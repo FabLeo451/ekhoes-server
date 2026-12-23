@@ -5,6 +5,7 @@ import (
 	"ekhoes-server/db"
 	"errors"
 	"log"
+	"os"
 
 	"github.com/lib/pq"
 )
@@ -46,7 +47,7 @@ func Install() error {
 
 	// Create admin user
 
-	err = CreateAdmin(conn, "")
+	err = CreateAdmin(conn, os.Getenv("EKHOES_SYS_EMAIL"), os.Getenv("EKHOES_SYS_PASSWORD"), os.Getenv("EKHOES_SYS_NAME"))
 
 	if err != nil {
 		return err
@@ -57,21 +58,31 @@ func Install() error {
 	return nil
 }
 
-func CreateAdmin(conn *sql.DB, emailIn string) error {
+func CreateAdmin(conn *sql.DB, emailIn string, passwordIn string, nameIn string) error {
 
 	if conn == nil {
 		return errors.New("Invalid database connection while creating admin user")
 	}
 
-	email := "admin@ekhoes.com"
+	email := "system@ekhoes.com"
+	password := "system"
+	name := "System"
 
 	if emailIn != "" {
 		email = emailIn
 	}
 
-	log.Println("Creating admin user", email)
+	if passwordIn != "" {
+		password = passwordIn
+	}
 
-	if err := db.ExecuteSQL(conn, SqlFS, "create_user.sql", "1000", "Administrator", email, "admin", "enabled"); err != nil {
+	if nameIn != "" {
+		name = nameIn
+	}
+
+	log.Printf("Creating %s user\n", name)
+
+	if err := db.ExecuteSQL(conn, SqlFS, "create_user.sql", "1000", name, email, password, "enabled"); err != nil {
 		return err
 	}
 

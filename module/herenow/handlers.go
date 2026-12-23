@@ -13,6 +13,7 @@ import (
 	"ekhoes-server/auth"
 	"ekhoes-server/db"
 	"ekhoes-server/services/ai"
+	"ekhoes-server/services/geo/osm"
 
 	"github.com/go-chi/chi/v5"
 )
@@ -517,7 +518,7 @@ func SearchHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	result, err := Search(q)
+	result, err := osm.Search(q)
 
 	if err != nil {
 		log.Println(err)

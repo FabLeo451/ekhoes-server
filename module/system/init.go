@@ -45,3 +45,7 @@ func Register() {
 	}
 	module.Register(thisModule)
 }
+
+func dbConn() *sql.DB {
+	return _conn
+}

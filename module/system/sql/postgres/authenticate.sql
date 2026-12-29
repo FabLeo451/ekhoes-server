@@ -5,11 +5,11 @@ SELECT
 	STRING_AGG(DISTINCT ur.roles, ', ') AS roles,
 	STRING_AGG(DISTINCT rp.id_privilege, ', ') AS privileges
 FROM 
-	admin.users u
+	users u
 JOIN 
-	admin.user_roles ur ON u.id = ur.user_id
+	user_roles ur ON u.id = ur.user_id
 LEFT JOIN 
-	admin.roles_privileges rp ON ur.roles = rp.id_role
+	roles_privileges rp ON ur.roles = rp.id_role
 WHERE 
 	LOWER(u.email) = LOWER($2)
 	AND u.status = 'enabled'

@@ -21,7 +21,7 @@ func Authenticate(email string, password string) (*AuthResult, error) {
 
 	result := &AuthResult{}
 
-	if _conn != nil {
+	if dbConn() != nil {
 
 		query, err := db.LoadSQL(SqlFS, "authenticate.sql")
 
@@ -31,7 +31,7 @@ func Authenticate(email string, password string) (*AuthResult, error) {
 
 		//query = strings.ReplaceAll(query, "{{DB_SCHEMA}}", os.Getenv("DB_SCHEMA"))
 
-		rows, err := _conn.Query(query, password, email)
+		rows, err := dbConn().Query(query, password, email)
 
 		if errors.Is(err, sql.ErrNoRows) {
 			result.Message = "User not found"

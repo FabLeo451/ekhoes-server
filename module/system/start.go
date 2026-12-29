@@ -18,7 +18,9 @@ func Start(r *chi.Mux) error {
 
 	log.Println("Opening database connection...")
 
-	_conn, err := db.OpenDatabaseKeepAlive(thisModule.Id, thisModule.DatabaseName)
+	var err error
+
+	_conn, err = db.OpenDatabaseKeepAlive(thisModule.Id, thisModule.DatabaseName)
 	if err != nil {
 		return err
 	}

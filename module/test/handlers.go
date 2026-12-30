@@ -2,12 +2,16 @@ package test
 
 import (
 	"context"
+	"ekhoes-server/cache"
 	"ekhoes-server/internal/pubsub"
+	"ekhoes-server/internal/queue"
 	"ekhoes-server/services/ai"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
+
+	"github.com/google/uuid"
 )
 
 /**
@@ -48,5 +52,24 @@ func PublishHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	pubsub.Publish("Ciao")
+	w.WriteHeader(http.StatusOK)
+}
+
+func EnqueueHdl(w http.ResponseWriter, r *http.Request) {
+	w.Header().Set("Content-Type", "application/json")
+
+	ctx := context.Background()
+
+	producer := queue.NewProducer(cache.RedisGetConnection())
+
+	err := producer.Enqueue(ctx, "emails", queue.Job{
+		ID:   uuid.NewString(),
+		Type: "send_email",
+	})
+
+	if err != nil {
+		log.Fatal(err)
+	}
+
 	w.WriteHeader(http.StatusOK)
 }

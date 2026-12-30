@@ -3,6 +3,7 @@ package test
 import (
 	"context"
 	"ekhoes-server/services/ai"
+	"ekhoes-server/services/pubsub"
 	"fmt"
 	"log"
 	"net/http"
@@ -45,5 +46,7 @@ func AIHandler(w http.ResponseWriter, r *http.Request) {
 
 func PublishHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
+
+	pubsub.Publish("Ciao")
 	w.WriteHeader(http.StatusOK)
 }

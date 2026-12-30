@@ -13,6 +13,7 @@ import (
 	"ekhoes-server/module"
 	"ekhoes-server/module/herenow"
 	"ekhoes-server/module/system"
+	"ekhoes-server/module/test"
 	"ekhoes-server/server"
 )
 
@@ -138,6 +139,7 @@ func main() {
 	// Register modules
 	system.Register()
 	herenow.Register()
+	test.Register()
 
 	if err := rootCmd.Execute(); err != nil {
 		log.Fatal(err)

@@ -3,6 +3,7 @@ package queue
 import (
 	"context"
 	"encoding/json"
+	"time"
 
 	"github.com/redis/go-redis/v9"
 )
@@ -22,6 +23,12 @@ func (p *Producer) Enqueue(
 	queue string,
 	job Job,
 ) error {
+
+	job.Status = JobStatusWaiting
+	job.MaxAttempts = 3
+	job.CreatedAt = time.Now().UTC()
+	job.UpdatedAt = time.Now().UTC()
+
 	data, err := json.Marshal(job)
 	if err != nil {
 		return err

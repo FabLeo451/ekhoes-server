@@ -9,12 +9,12 @@ import (
 )
 
 type Producer struct {
-	rdb *redis.Client
+	redis *redis.Client
 }
 
 func NewProducer(rdb *redis.Client) *Producer {
 	return &Producer{
-		rdb: rdb,
+		redis: rdb,
 	}
 }
 
@@ -34,10 +34,36 @@ func (p *Producer) Enqueue(
 		return err
 	}
 
-	return p.rdb.XAdd(ctx, &redis.XAddArgs{
+	return p.redis.XAdd(ctx, &redis.XAddArgs{
 		Stream: queue,
 		Values: map[string]interface{}{
 			"payload": string(data),
 		},
 	}).Err()
+}
+
+func (p *Producer) GetJobs(ctx context.Context, stream string) ([]Job, error) {
+	entries, err := p.redis.XRange(ctx, stream, "-", "+").Result()
+	if err != nil {
+		return nil, err
+	}
+
+	jobs := make([]Job, 0, len(entries))
+
+	for _, entry := range entries {
+		raw, ok := entry.Values["payload"].(string)
+		if !ok {
+			continue
+		}
+
+		var job Job
+
+		if err := json.Unmarshal([]byte(raw), &job); err != nil {
+			return nil, err
+		}
+
+		jobs = append(jobs, job)
+	}
+
+	return jobs, nil
 }

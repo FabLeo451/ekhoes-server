@@ -34,7 +34,7 @@ func AIHandler(w http.ResponseWriter, r *http.Request) {
 
 	result, err := aiService.Ask(
 		context.Background(),
-		"Dammi i nomi dei componenti dei Beatles",
+		"Dammi i principali punti di interesse da visitare a Barcellona. restituiscimi il risultato in un array json in cui ogni elemento contenga: nome del luogo, latitudine, longitudine, brevissima descrizione",
 	)
 
 	if err != nil {
